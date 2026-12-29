@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DSAEngine — Daily 5 Java Revision</title>
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- LOGIN VIEW -->
+  <div id="login-view" class="login-container">
+    <div class="login-card">
+      <div class="brand-logo"><img src="logo.png" alt="DSAEngine" style="height:36px; display:block;" /></div>
+      <p class="subtitle">Daily 5 DSA Revision • Java Compiler • Streak Tracker</p>
+
+      <form id="login-form">
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input type="text" id="username" placeholder="jyothi, fazeela, or rachana" required />
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" placeholder="Enter password" required />
+        </div>
+        <div id="login-error" class="error-msg hidden"></div>
+        <button type="submit" class="btn btn-primary btn-full">Login to Profile</button>
+      </form>
+
+      <div class="quick-profiles">
+        <span class="muted">Allocated Profiles:</span>
+        <div class="profile-pills">
+          <button type="button" class="pill-btn" data-user="jyothi" data-pass="jyothi@123">Jyothi</button>
+          <button type="button" class="pill-btn" data-user="fazeela" data-pass="fazeela@123">Fazeela</button>
+          <button type="button" class="pill-btn" data-user="rachana" data-pass="rachana@123">Rachana</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DASHBOARD VIEW -->
+  <div id="app-view" class="app-container hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <img src="logo.png" alt="DSAEngine" style="height:28px; display:block;" />
+        <span id="user-badge" class="user-badge"></span>
+      </div>
+
+      <div class="topbar-center">
+        <div class="streak-card" title="Login & solve daily to keep your streak!">
+          <span><strong id="streak-current">0</strong> Day Streak</span>
+          <span class="divider">|</span>
+          <span>Best: <strong id="streak-longest">0</strong></span>
+          <span class="divider">|</span>
+          <span>Bank: <strong id="bank-count">0</strong></span>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <button id="open-platforms-btn" class="btn btn-secondary">Platforms</button>
+        <button id="sync-now-btn" class="btn btn-warning">Sync</button>
+        <button id="open-settings-btn" class="btn btn-secondary">Settings</button>
+      </div>
+    </header>
+
+    <nav class="subnav">
+      <button id="tab-daily" class="subnav-tab active">Daily 5 Revision</button>
+      <button id="tab-all" class="subnav-tab">All Answered Questions (LC &amp; GFG)</button>
+    </nav>
+
+    <main id="daily-view" class="main-grid">
+      <!-- SIDEBAR: TODAY'S 5 QUESTIONS -->
+      <aside class="sidebar">
+        <div class="sidebar-header">
+          <h2>Today's 5</h2>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <button id="shuffle-daily-btn" class="btn btn-secondary btn-sm" title="Shuffle 5 questions from synced bank">Shuffle</button>
+            <span id="daily-progress-text" class="progress-badge">0 / 5</span>
+          </div>
+        </div>
+        <div class="progress-bar-bg">
+          <div id="daily-progress-fill" class="progress-bar-fill" style="width: 0%"></div>
+        </div>
+
+        <div id="daily-list" class="daily-list"></div>
+
+        <div id="sync-status-box" class="sync-status hidden"></div>
+      </aside>
+
+      <!-- WORKSPACE: PROBLEM + JAVA EDITOR + TEST CASES -->
+      <section class="workspace">
+        <div class="problem-header">
+          <div>
+            <div class="problem-meta">
+              <span id="prob-platform" class="tag tag-platform">LeetCode</span>
+              <span id="prob-difficulty" class="tag tag-diff">Easy</span>
+              <span id="prob-topic" class="tag tag-topic">Arrays</span>
+            </div>
+            <h1 id="prob-title">Select a question</h1>
+          </div>
+          <a id="prob-link" href="#" target="_blank" class="btn btn-secondary hidden">Open Original</a>
+        </div>
+
+        <div class="prob-desc">
+          <p id="prob-desc"></p>
+          <p id="prob-conditions" class="muted" style="margin-top:8px;"></p>
+          <div style="margin-top:10px;">
+            <button id="toggle-hint-btn" class="btn btn-ghost btn-sm" type="button">Show Hint</button>
+            <p id="prob-hint" class="muted hidden" style="margin-top:6px;"></p>
+          </div>
+        </div>
+
+        <div class="editor-section">
+          <div class="editor-toolbar">
+            <span>Java (<code>Main.java</code> — Java 24)</span>
+            <div class="editor-actions">
+              <button id="reset-code-btn" class="btn btn-ghost btn-sm">Reset Code</button>
+              <button id="mark-revised-btn" class="btn btn-secondary btn-sm">Mark Revised</button>
+              <button id="run-java-btn" class="btn btn-primary btn-sm">Run &amp; Test Java</button>
+            </div>
+          </div>
+          <textarea id="java-editor" spellcheck="false"></textarea>
+        </div>
+
+        <div class="results-section">
+          <div class="results-header">
+            <h3>Test Cases & Output</h3>
+            <span id="exec-summary" class="exec-summary"></span>
+          </div>
+          <div id="compile-error-box" class="compile-error hidden"></div>
+          <div id="test-cases-list" class="test-cases-list"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ALL ANSWERED QUESTIONS SECTION -->
+    <section id="all-view" class="all-questions-view hidden">
+      <div class="all-header">
+        <div>
+          <h2>All Answered Questions</h2>
+          <p class="muted">Synced from your LeetCode &amp; GeeksforGeeks profiles</p>
+        </div>
+        <div class="filter-bar">
+          <input type="text" id="all-search" placeholder="Search by name or #..." />
+          <button class="btn btn-sm btn-primary filter-btn active" data-platform="ALL">All</button>
+          <button class="btn btn-sm btn-secondary filter-btn" data-platform="LeetCode">LeetCode</button>
+          <button class="btn btn-sm btn-secondary filter-btn" data-platform="GeeksforGeeks">GeeksforGeeks</button>
+        </div>
+      </div>
+
+      <div class="all-table-wrap">
+        <table class="all-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Problem Name</th>
+              <th>Platform</th>
+              <th>Difficulty</th>
+              <th>Revised</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="all-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- PLATFORM CONNECTION MODAL -->
+  <div id="platforms-modal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Connect Coding Platforms</h2>
+        <button id="close-platforms-btn" class="btn btn-ghost btn-sm">✕</button>
+      </div>
+      <p class="muted">Enter your LeetCode and GeeksforGeeks usernames to sync your answered/submitted questions.</p>
+      <form id="platforms-form">
+        <div class="form-group">
+          <label for="lc-username">LeetCode Username</label>
+          <input type="text" id="lc-username" placeholder="e.g. johndoe" />
+        </div>
+        <div class="form-group">
+          <label for="gfg-username">GeeksforGeeks Username</label>
+          <input type="text" id="gfg-username" placeholder="e.g. johndoe" />
+        </div>
+        <div class="modal-actions">
+          <button type="submit" class="btn btn-primary">Save & Sync Questions</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div id="settings-modal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Settings</h2>
+        <button id="close-settings-btn" class="btn btn-ghost btn-sm">✕</button>
+      </div>
+      <p class="muted">Black &amp; white stay constant. Choose your 3rd accent color:</p>
+      <div class="theme-swatches" id="theme-swatches">
+        <button type="button" class="swatch-btn" data-theme="pink"><span class="swatch-dot" style="background:#ec4899;"></span>Barbie Pink</button>
+        <button type="button" class="swatch-btn" data-theme="red"><span class="swatch-dot" style="background:#ef4444;"></span>Red</button>
+        <button type="button" class="swatch-btn" data-theme="cyan"><span class="swatch-dot" style="background:#06b6d4;"></span>Cyan</button>
+        <button type="button" class="swatch-btn" data-theme="blue"><span class="swatch-dot" style="background:#2563eb;"></span>Blue</button>
+        <button type="button" class="swatch-btn" data-theme="green"><span class="swatch-dot" style="background:#16a34a;"></span>Green</button>
+        <button type="button" class="swatch-btn" data-theme="violet"><span class="swatch-dot" style="background:#8b5cf6;"></span>Violet</button>
+      </div>
+      <div class="settings-divider"></div>
+      <button id="logout-btn" class="btn btn-primary btn-full">Logout</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
